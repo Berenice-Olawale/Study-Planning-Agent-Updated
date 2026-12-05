@@ -1,17 +1,65 @@
-from agent.planning_policy import PlanningPolicy  # Import the independently tested business rule.
-from domain.models import PlanItem, StudyPlan  # Reuse the existing Week 3 domain entities.
+from agent.planning_policy import PlanningPolicy
 
-class Planner:  # Convert assignments and calendar slots into a study plan.
-    def __init__(self, policy=None):  # Allow injection of a different policy for testing.
-        self.policy = policy if policy is not None else PlanningPolicy()  # Use the default policy.
+from domain.models import PlanItem, StudyPlan
 
-    def create_plan(self, student, assignments, availability):  # Build a deterministic plan.
-        ordered = sorted(assignments, key=lambda item: (item.priority, item.deadline))  # Set priority order.
-        plan = StudyPlan(student=student)  # Start with an empty plan for the supplied student.
-        for index, assignment in enumerate(ordered):  # Schedule each input assignment.
-            slot = availability[index % len(availability)]  # Select one returned calendar slot.
-            hours = self.policy.session_hours(assignment.estimated_hours)  # Apply the tested policy.
-            plan.items.append(PlanItem(  # Add one scheduled item to the plan.
-                assignment=assignment, scheduled_slot=slot, planned_hours=hours
-            ))
-        return plan  # Return the generated aggregate to the orchestrator.
+
+class Planner:
+
+    def __init__(self, policy=None):
+
+        self.policy = (
+
+            policy if policy is not None
+
+            else PlanningPolicy()
+
+        )
+
+    def create_plan(self, student, assignments, availability):
+
+        # Prevent scheduling when no calendar slots exist.
+
+        if assignments and not availability:
+
+            raise ValueError(
+
+                "No calendar availability for scheduling."
+
+            )
+
+        ordered = sorted(
+
+            assignments,
+
+            key=lambda item: (item.priority, item.deadline)
+
+        )
+
+        plan = StudyPlan(student=student)
+
+        for index, assignment in enumerate(ordered):
+
+            slot = availability[index % len(availability)]
+
+            hours = self.policy.session_hours(
+
+                assignment.estimated_hours
+
+            )
+
+            plan.items.append(
+
+                PlanItem(
+
+                    assignment=assignment,
+
+                    scheduled_slot=slot,
+
+                    planned_hours=hours
+
+                )
+
+            )
+
+        return plan
+ 
