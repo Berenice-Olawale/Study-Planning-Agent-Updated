@@ -14,7 +14,7 @@ flowchart TD
     EMPTY -- Yes --> REJECT1["Failed: record empty-calendar reason"]
     EMPTY -- No --> VALIDATE["ScheduleValidator.find_conflicts"]
     VALIDATE --> SAFE{"Conflict list empty?"}
-    SAFE -- No --> REJECT2["Failed: record conflict reasons"]
+    SAFE -- No --> REJECT2["Rejected: record conflict reasons"]
     SAFE -- Yes --> SAVE["Persist StudyPlan"]
     SAVE --> MEMORY["Store success event via MemoryStore"]
     MEMORY --> DONE["Return accepted StudyPlan"]
@@ -36,4 +36,4 @@ flowchart TD
 
 ## Reflection rule
 
-Rejected plans must remain visible as failed requests with stored reasons. They must not be written to `study_plans` / `plan_items` as successful results, and they must not be printed as accepted `PLAN ->` lines.
+Rejected plans remain visible as rejected requests with stored conflict reasons. They are not written to `study_plans` or `plan_items` as successful results and are not printed as accepted `PLAN ->` lines.

@@ -34,8 +34,9 @@ After David extends `evaluate_agent.py`, include at least:
 | Scenario | Expected state | Task success | Behavior correct |
 |---|---|---|---|
 | Valid non-overlapping schedule | Completed | Yes | Yes |
-| Duplicate or overlapping schedule | Failed | No | Yes |
+| Duplicate or overlapping schedule | Rejected | No | Yes |
 
+The scheduling-conflict workflow is covered by automated acceptance tests. The standalone `evaluate_agent.py` script currently contains four baseline scenarios. A dedicated scheduling-conflict evaluation scenario is being added.
 A conflicting schedule that still reaches `Completed` is an evaluation failure.
 Controlled rejection counts as correct behavior, not as task success.
 

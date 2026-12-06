@@ -21,8 +21,8 @@ This is a **real implementation sprint**, not the Week 8 classroom simulation. W
 | ID | Item | Owner | Branch | Points | Status |
 |---|---|---|---|---:|---|
 | PB-SS-01 | Conflict detection and empty-calendar guard | Berenice | `feature/safe-scheduling` | 8 | Done (merged to `main`) |
-| PB-SS-02 | Orchestrator rejection, reflection, SQLite evidence | Miriam | `feature/agent-reflection` | 8 | In progress |
-| PB-SS-03 | New automated tests and extended evaluation | David | `feature/testing-evaluation` | 8 | To do |
+| PB-SS-02 | Orchestrator rejection, reflection, SQLite evidence | Miriam | `feature/agent-reflection` | 8 | Done |
+| PB-SS-03 | New automated tests and extended evaluation | David | `feature/testing-evaluation` | 8 | Automated tests done (17/17); conflict evaluation pending |
 | PB-SS-04 | Mermaid diagrams, SOLID, traceability, README, process | Ayana | `feature/architecture-documentation` | 6 | Done |
 
 Selected work totals 30 points, matching the assignment weight.
@@ -37,7 +37,10 @@ Selected work totals 30 points, matching the assignment weight.
 ### Acceptance for PB-SS-02
 
 - Validator is called on the generate-plan path.
-- Conflicts and empty-calendar errors move the request to `Failed`.
+- Scheduling conflicts move the request to `Rejected`.
+- Empty-calendar errors and calendar failures move the request to `Failed`.
+- Rejection reasons are preserved in SQLite.
+- Unsafe candidates are not saved as successful study plans.
 - Rejection reasons are stored.
 - `save_plan()` is not used for unsafe candidates.
 
@@ -87,10 +90,8 @@ Integration order:
 
 1. Safe scheduling (validator API) — already merged.
 2. Architecture documentation can merge in parallel because it does not change runtime behaviour.
-3. Agent reflection should merge before or together with tests that exercise orchestrator rejection.
+3. Agent reflection and automated conflict rejection tests are integrated into the project.
 4. Testing/evaluation should run against the integrated validator and orchestrator.
-
-If a test PR lands first, it may target the validator directly. Workflow tests that expect rejection in `generate_plan()` need Miriam's integration.
 
 ## Timeline
 

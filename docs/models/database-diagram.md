@@ -73,6 +73,6 @@ erDiagram
 | Successful valid plan | `Completed` | Saved | Memory event that a plan was generated |
 | Missing assignments | `WaitingForInput` | Not saved as a successful plan | Clarification message |
 | Calendar unavailable | `Failed` | Not saved as a successful plan | `tool_calls.status = FAILED` |
-| Empty calendar or scheduling conflict | `Failed` | Must **not** be saved as a successful plan | Rejection reason in `memory_events` |
-
+| Empty calendar | `Failed` | Not saved as a successful plan | Planning error in `memory_events` |
+| Scheduling conflict | `Rejected` | Not saved as a successful plan | Rejection reasons in `memory_events` |
 Unsafe candidates remain inspectable through request status and memory events. They must not appear as completed study plans.

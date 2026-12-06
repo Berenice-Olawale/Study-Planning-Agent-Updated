@@ -1,6 +1,8 @@
+
 # State Machine Diagram
 
-Agent states remain those defined in `agent/states.py`. Unsafe schedules use the existing `Failed` terminal state rather than being marked `Completed`.
+The state machine represents the final integrated
+Study Planning Agent workflow.
 
 ```mermaid
 stateDiagram-v2
@@ -17,22 +19,26 @@ stateDiagram-v2
     CallingCalendarTool --> Planning: availability received
 
     Planning --> Failed: empty calendar ValueError
-    Planning --> Failed: ScheduleValidator reports conflicts
-    Planning --> Completed: validator reports no conflicts
+    Planning --> Rejected: scheduling conflicts detected
+    Planning --> Completed: validation successful
 
-    Failed --> [*]: report failure and keep reflection evidence
+    Failed --> [*]: report failure
+    Rejected --> [*]: preserve rejection reasons
     Completed --> [*]: return accepted plan
 ```
 
-## State meanings for this challenge
+## State descriptions
 
-| State | Meaning |
+| State | Description |
 |---|---|
-| `Observing` | Required assignment input is being checked |
-| `WaitingForInput` | The agent refuses to invent missing assignments |
-| `CallingCalendarTool` | Availability is requested through `CalendarPort` |
-| `Planning` | A candidate plan is created and then validated |
-| `Completed` | Only a **validated** plan may reach this state |
-| `Failed` | Calendar failure, empty availability, or scheduling conflict |
+| Idle | Agent waits for a planning request. |
+| Observing | Agent checks the input assignments. |
+| WaitingForInput | Required assignments are missing. |
+| CallingCalendarTool | Agent requests calendar availability. |
+| Planning | Agent generates and validates a candidate plan. |
+| Rejected | Scheduling conflicts or invalid slots are detected. |
+| Failed | Calendar or planning errors occur. |
+| Completed | A validated study plan is saved successfully. |
 
-A rejected plan is a controlled failure. It is not a successful goal completion.
+Rejected plans are not saved as successful study plans.
+Rejection reasons are preserved in SQLite memory events.

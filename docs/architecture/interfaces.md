@@ -79,4 +79,9 @@ classDiagram
 
 `CalendarPort`, `MemoryStore`, and `StudyRepository` keep the orchestrator independent of SQLite and of a particular calendar provider. `ScheduleValidator` is a cohesive application service rather than a port: it has no I/O. Tests can construct a `StudyPlan` and call `find_conflicts()` without a database.
 
-The current composition root in `run.py` still constructs `StudyPlanningOrchestrator` without an explicit validator argument. Integration should inject or construct `ScheduleValidator` in the orchestrator so rejection happens on every generate-plan path, not only in `verify_scheduler.py`.
+The composition root in `run.py` constructs the
+`StudyPlanningOrchestrator` without an explicit validator argument.
+
+The orchestrator creates a default `ScheduleValidator` when
+none is provided. Every generated candidate plan is validated
+before persistence, ensuring that unsafe schedules are rejected.

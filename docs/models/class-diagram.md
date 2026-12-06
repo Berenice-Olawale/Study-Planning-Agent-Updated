@@ -61,6 +61,7 @@ classDiagram
         WAITING_FOR_INPUT
         CALLING_TOOL
         PLANNING
+        REJECTED
         COMPLETED
         FAILED
     }
@@ -82,4 +83,4 @@ classDiagram
 - `Planner` produces a **candidate** study plan. It does not decide whether the plan is safe to accept.
 - `ScheduleValidator` inspects the candidate and returns conflict descriptions. An empty list means no detected conflict.
 - `StudyPlanningOrchestrator` is the only component that should accept, reject, persist, or present a plan.
-- `ScheduleValidator` is implemented in `agent/schedule_validator.py`. Orchestrator injection of the validator is the agent-reflection integration owned by the `feature/agent-reflection` branch.
+- `ScheduleValidator` is implemented in `agent/schedule_validator.py` and integrated into the orchestrator to validate candidate plans before persistence.
