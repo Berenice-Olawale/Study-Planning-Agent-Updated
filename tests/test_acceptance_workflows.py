@@ -15,12 +15,12 @@ from agent.planning_policy import PlanningPolicy  # Two-hour duration policy.
 from domain.models import Assignment, Student  # Domain input objects.
 
 class AcceptanceWorkflowTests(unittest.TestCase):  # Express user-visible Given/When/Then.
-    def build_application(self, database, fail=False):  # Construct one isolated real application.
+    def build_application(self, database, fail=False, validator=None):
         initialize_database(database)  # Given an empty initialized database.
         calendar = LoggingCalendarDecorator(FakeCalendarAdapter(should_fail=fail))
         return StudyPlanningOrchestrator(  # Connect the real tested components.
             planner=Planner(policy=PlanningPolicy()), calendar=calendar,
-            memory=SQLiteMemoryStore(database), repository=SQLiteStudyRepository(database)
+            memory=SQLiteMemoryStore(database), repository=SQLiteStudyRepository(database), validator=validator
         )
 
     def test_given_valid_assignment_when_plan_requested_then_plan_completes(self):
@@ -82,6 +82,51 @@ class AcceptanceWorkflowTests(unittest.TestCase):  # Express user-visible Given/
             self.assertEqual(0, len(plan.items))
             self.assertEqual("Failed", state)
             self.assertEqual(1, failed)
+
+
+    def test_given_conflicting_plan_when_validated_then_plan_is_rejected_and_remembered(self):
+        class RejectingValidator:
+            def find_conflicts(self, plan):
+                return ["Scheduling conflict: two assignments overlap"]
+
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder) / "rejected.db"
+            application = self.build_application(
+                database,
+                validator=RejectingValidator()
+            )
+
+            student = Student(student_id=1, name="Acceptance Student")
+            assignments = [
+                Assignment(603, "Rejected Assignment", date(2026, 11, 13), 2.0, 1)
+            ]
+
+            with redirect_stdout(io.StringIO()):
+                plan = application.generate_plan(student, assignments)
+
+            connection = connect(database)
+            try:
+                state = connection.execute(
+                    "SELECT status FROM planning_requests ORDER BY request_id DESC LIMIT 1"
+                ).fetchone()[0]
+
+                saved_plans = connection.execute(
+                    "SELECT COUNT(*) FROM study_plans"
+                ).fetchone()[0]
+
+                memory = connection.execute(
+                    "SELECT message FROM memory_events"
+                ).fetchall()
+            finally:
+                connection.close()
+
+            self.assertEqual(0, len(plan.items))
+            self.assertEqual("Rejected", state)
+            self.assertEqual(0, saved_plans)
+            self.assertTrue(
+                any("Scheduling conflict" in row[0] for row in memory)
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
