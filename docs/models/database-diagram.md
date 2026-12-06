@@ -1,44 +1,78 @@
 # Database Diagram
 
-The following ER diagram represents the persistent data model of the Study Planning Agent, including entities, primary keys, foreign keys, and relationships.
+This ER diagram matches `db/schema.sql`. Business data, request state, agent memory, and tool traces are stored together so a rejected plan can still leave an auditable record.
 
-```mermaid id="7o2mql"
+```mermaid
 erDiagram
-    STUDENT ||--o{ ASSIGNMENT : owns
-    STUDENT ||--o{ STUDY_PLAN : has
-    STUDY_PLAN ||--o{ PLAN_ITEM : contains
-    ASSIGNMENT ||--o{ PLAN_ITEM : scheduled_as
+    STUDENTS ||--o{ ASSIGNMENTS : owns
+    STUDENTS ||--o{ STUDY_PLANS : receives
+    STUDENTS ||--o{ PLANNING_REQUESTS : submits
+    STUDY_PLANS ||--o{ PLAN_ITEMS : contains
+    ASSIGNMENTS ||--o{ PLAN_ITEMS : scheduled_as
+    PLANNING_REQUESTS ||--o{ MEMORY_EVENTS : records
+    PLANNING_REQUESTS ||--o{ TOOL_CALLS : logs
 
-    STUDENT {
-        int student_id PK
-        string name
-        string email
+    STUDENTS {
+        INTEGER student_id PK
+        TEXT name
     }
 
-    ASSIGNMENT {
-        int assignment_id PK
-        int student_id FK
-        string title
-        date deadline
-        float estimated_hours
-        int priority
+    ASSIGNMENTS {
+        INTEGER assignment_id PK
+        INTEGER student_id FK
+        TEXT title
+        TEXT deadline
+        REAL estimated_hours
+        INTEGER priority
     }
 
-    STUDY_PLAN {
-        int plan_id PK
-        int student_id FK
-        date start_date
-        date end_date
+    PLANNING_REQUESTS {
+        INTEGER request_id PK
+        INTEGER student_id FK
+        TEXT status
+        TEXT created_at
+        TEXT updated_at
     }
 
-    PLAN_ITEM {
-        int plan_item_id PK
-        int plan_id FK
-        int assignment_id FK
-        date scheduled_date
-        float planned_hours
-        string reason
+    STUDY_PLANS {
+        INTEGER plan_id PK
+        INTEGER student_id FK
+        TEXT created_at
+    }
+
+    PLAN_ITEMS {
+        INTEGER plan_item_id PK
+        INTEGER plan_id FK
+        INTEGER assignment_id FK
+        TEXT scheduled_slot
+        REAL planned_hours
+    }
+
+    MEMORY_EVENTS {
+        INTEGER memory_event_id PK
+        INTEGER request_id FK
+        TEXT event_type
+        TEXT message
+        TEXT created_at
+    }
+
+    TOOL_CALLS {
+        INTEGER tool_call_id PK
+        INTEGER request_id FK
+        TEXT tool_name
+        TEXT status
+        TEXT details
+        TEXT created_at
     }
 ```
 
-The diagram shows that each student can own multiple assignments and multiple study plans. Each study plan contains multiple plan items, and each plan item is associated with one assignment.
+## Persistence rule for this challenge
+
+| Outcome | `planning_requests.status` | `study_plans` / `plan_items` | Reflection evidence |
+|---|---|---|---|
+| Successful valid plan | `Completed` | Saved | Memory event that a plan was generated |
+| Missing assignments | `WaitingForInput` | Not saved as a successful plan | Clarification message |
+| Calendar unavailable | `Failed` | Not saved as a successful plan | `tool_calls.status = FAILED` |
+| Empty calendar or scheduling conflict | `Failed` | Must **not** be saved as a successful plan | Rejection reason in `memory_events` |
+
+Unsafe candidates remain inspectable through request status and memory events. They must not appear as completed study plans.

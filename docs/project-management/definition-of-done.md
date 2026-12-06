@@ -25,5 +25,7 @@ A Definition of Done is a shared quality standard for a usable Increment. A task
  
 These production boxes are **intentionally unchecked** for Week 8 because no feature was implemented.
  
+The Definition of Done for the Safe Scheduling and Agent Reflection Challenge is in [`docs/challenge/sprint-and-process.md`](../challenge/sprint-and-process.md).
+
 ## Review rule
 A Product Backlog Item can be described as fully delivered only if its integrated software meets the real Definition of Done. The Week 8 board tracks **simulated planning/design work**, not shipped feature delivery.

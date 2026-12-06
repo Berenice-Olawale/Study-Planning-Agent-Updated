@@ -1,179 +1,135 @@
 # Study Planning Agent
 
-**Course:** Software Engineering and AI Agent Fundamentals
-**Course code:** GAINBAN-SZOFMEIN-1
-**Project type:** Semester laboratory project
+**Course:** Software Engineering and AI Agent Fundamentals  
+**Course code:** GAINBAN-SZOFMEIN-1  
+**Project type:** Semester laboratory project  
+**Current assignment:** Safe Scheduling and Agent Reflection Challenge (30 points)
 
 ## About This Repository
 
-This repository contains the semester project and laboratory artefacts for the Software Engineering and AI Agent Fundamentals course.
+This repository contains the semester project for the Software Engineering and AI Agent Fundamentals course. The teacher-provided Study Planning Agent is extended so that unsafe study plans are detected, rejected, and recorded.
 
-The project is developed incrementally. Each laboratory adds software engineering documentation, models, source code, tests, or AI-agent-related components.
+Team repository: [https://github.com/Berenice-Olawale/Study-Planning-Agent-Updated](https://github.com/Berenice-Olawale/Study-Planning-Agent-Updated)
+
+## Challenge objective
+
+Extend the application to:
+
+- detect scheduling conflicts in candidate study plans
+- reject unsafe plans instead of presenting them as success
+- preserve request data and rejection reasons in SQLite
+- add automated tests and agent evaluation
+- keep architecture documentation and Mermaid diagrams aligned with the code
+
+## Team and branches
+
+Work only on the assigned feature branch. Open a Pull Request into `main`. Do not push directly to `main`.
+
+| Person | Responsibility | Branch |
+|---|---|---|
+| Berenice | Safe scheduling and core validation | `feature/safe-scheduling` |
+| Miriam | Agent reflection and SQLite persistence | `feature/agent-reflection` |
+| David | Automated testing and agent evaluation | `feature/testing-evaluation` |
+| Ayana | Architecture, Mermaid diagrams, documentation | `feature/architecture-documentation` |
+
+## How to run
+
+From the project root:
+
+```bash
+python -m unittest discover -s tests -v
+python evaluate_agent.py
+python run.py --reset-db
+python verify_scheduler.py
+python inspect_database.py
+```
+
+Useful `run.py` scenarios:
+
+```bash
+python run.py --reset-db
+python run.py --reset-db --calendar-fail
+python run.py --reset-db --no-assignments
+```
+
+`ScheduleValidator` usage for integration and tests:
+
+```python
+from agent.schedule_validator import ScheduleValidator
+
+validator = ScheduleValidator()
+conflicts = validator.find_conflicts(plan)  # empty list means no conflicts
+ok = validator.is_valid(plan)
+```
+
+If assignments exist but the calendar has no slots, `Planner.create_plan()` raises `ValueError` with the message `No calendar availability for scheduling.`
+
+## Documentation map
+
+| Topic | Location |
+|---|---|
+| Challenge architecture, SOLID, traceability, sprint | [`docs/challenge/README.md`](docs/challenge/README.md) |
+| Safe-scheduling algorithm and verification | [`docs/safe-scheduling.md`](docs/safe-scheduling.md) |
+| Structural Mermaid diagrams | [`docs/models/README.md`](docs/models/README.md) |
+| Behavioural Mermaid diagrams | [`docs/behavior/README.md`](docs/behavior/README.md) |
+| System and agent architecture | [`docs/architecture/README.md`](docs/architecture/README.md) |
+| Week 9 SOLID / patterns lab | [`docs/design-patterns/README.md`](docs/design-patterns/README.md) |
+| Week 8 Scrum simulation | [`docs/project-management/README.md`](docs/project-management/README.md) |
+| Week 10 tests and evaluation | [`docs/testing/README.md`](docs/testing/README.md) |
+
+## Current status
+
+- Safe scheduling (`ScheduleValidator`, empty-calendar guard) is merged from `feature/safe-scheduling`. Independent verification: 8/8 scenarios. Original tests: 9/9 passing.
+- Agent reflection (orchestrator rejection and SQLite reasons) is specified and waiting on `feature/agent-reflection`.
+- Additional automated tests and evaluation scenarios belong on `feature/testing-evaluation`.
+- Architecture diagrams and process documentation are on `feature/architecture-documentation`.
+
+Until reflection is integrated, `run.py` can still persist a candidate that the validator would reject. That gap is intentional team sequencing, not the target behaviour.
 
 ## Current Repository Structure
 
 ```text
 study-planning-agent/
 |-- adapters/
-|   |-- __init__.py
-|   |-- fake_calendar.py
-|   |-- logging_calendar.py
-|   |-- sqlite_database.py
-|   |-- sqlite_memory.py
-|   `-- sqlite_repository.py
 |-- agent/
-|   |-- __init__.py
 |   |-- orchestrator.py
 |   |-- planner.py
 |   |-- planning_policy.py
+|   |-- schedule_validator.py
 |   `-- states.py
 |-- db/
 |   `-- schema.sql
 |-- docs/
 |   |-- architecture/
-|   |   |-- agent-architecture.md
-|   |   |-- architecture-decisions.md
-|   |   |-- interfaces.md
-|   |   |-- README.md
-|   |   `-- system-architecture.md
 |   |-- behavior/
-|   |   |-- activity-diagram.md
-|   |   |-- README.md
-|   |   |-- sequence-diagram.md
-|   |   `-- state-machine-diagram.md
+|   |-- challenge/
 |   |-- data-model/
-|   |   |-- conceptual-model.md
-|   |   |-- mapping.md
-|   |   |-- normalization.md
-|   |   |-- queries.md
-|   |   |-- README.md
-|   |   `-- relational-schema.md
 |   |-- design-patterns/
-|   |   |-- code-review-checklist.md
-|   |   |-- patterns.md
-|   |   |-- README.md
-|   |   |-- solid-review.md
-|   |   `-- traceability.md
 |   |-- models/
-|   |   |-- class-diagram.md
-|   |   |-- database-diagram.md
-|   |   |-- object-diagram.md
-|   |   |-- package-diagram.md
-|   |   |-- README.md
-|   |   `-- use-case-diagram.md
 |   |-- project-management/
-|   |   |-- daily-scrum-log.md
-|   |   |-- definition-of-done.md
-|   |   |-- product-backlog.md
-|   |   |-- README.md
-|   |   |-- retrospective.md
-|   |   |-- sprint-board.md
-|   |   |-- sprint-plan.md
-|   |   |-- sprint-review.md
-|   |   `-- xp-tdd-notes.md
 |   |-- testing/
-|   |   |-- acceptance-scenarios.md
-|   |   |-- agent-evaluation.md
-|   |   |-- README.md
-|   |   |-- tdd-cycle.md
-|   |   `-- test-strategy.md
-|   |-- requirements.md
-|   |-- stakeholdres.md
-|   |-- use-cases.md
-|   `-- user-stories.md
+|   `-- safe-scheduling.md
 |-- domain/
-|   |-- __init__.py
-|   `-- models.py
 |-- factories/
-|   |-- __init__.py
-|   `-- calendar_factory.py
-|-- notes/
-|   `-- week1.md
 |-- ports/
-|   |-- __init__.py
-|   |-- calendar_port.py
-|   |-- memory_store.py
-|   `-- study_repository.py
 |-- tests/
-|   |-- __init__.py
-|   |-- test_acceptance_workflows.py
-|   |-- test_calendar_integration.py
-|   |-- test_planning_policy.py
-|   `-- test_system_planning.py
-|-- .gitignore
-|-- __init__.py
-|-- agent_memory.json
-|-- agent_output.txt
 |-- evaluate_agent.py
-|-- EXPECTED_OUTPUT_WEEK10_EVALUATION.txt
-|-- EXPECTED_OUTPUT_WEEK10_RUNTIME.txt
-|-- EXPECTED_OUTPUT_WEEK10_TESTS.txt
 |-- inspect_database.py
-|-- lab_agent.py
 |-- README.md
-`-- run.py
+|-- run.py
+`-- verify_scheduler.py
 ```
 
-## Week 2 - Requirements Engineering
+## Laboratory history
 
-Week 2 adds stakeholder analysis, functional and non-functional requirements, AI-agent boundaries, user stories, acceptance criteria, traceability, and a Mermaid use-case-style model. The artefacts are stored in `docs/`.
-
-## Week 3 – UML Structural Modeling
-
-Week 3 adds structural models and a small Python domain-model application. Mermaid sources are stored in `docs/models/`, and `app.py` implements the same Student, Assignment, StudyPlan, and PlanItem concepts shown in the diagrams.
-
-## Week 4 - Behavioral Modeling
-
-Week 4 adds an executable planning workflow and three behavioral views of the same use case: an activity-style flowchart, a native Mermaid state machine, and a native Mermaid sequence diagram. The sequence model includes an AI-agent-style component calling a calendar tool and handling both success and failure.
-
-## Week 5 - Software Architecture
-
-Week 5 refactors the behavioral prototype into a small modular architecture. The project separates domain concepts, orchestration, planning, external ports, and concrete adapters. Mermaid diagrams document the decomposition and dependency direction.
-
-## Week 6 - Data Modeling and Persistence
-
-Week 6 maps the Study Planning Agent domain model to a normalized relational schema and adds an executable SQLite persistence adapter. Students, assignments, plans and plan items are stored as business data. Planning-request state, memory events and calendar tool calls demonstrate persistence for agent workflows.
-
-## Week 8 - Scrum Planning and Project Governance
-- Planning artefacts: `docs/project-management/README.md` (index plus eight detailed Markdown files).
-- Scope: Scrum planning and simulated iteration; no new production Python feature in Week 8.
-- Sprint Goal: improve transparency, missing-deadline handling, and shareability.
-- Selected: PB-01 (5 SP), PB-02 (3 SP), PB-03 (5 SP); 13 SP capacity.
-- Final simulated board: 6 Done, 1 In Review, 1 In Progress; PB-03 is unfinished.
-- Existing SQLite application remains the working technical baseline.
-
-## Week 9 - SOLID Refactoring and Design Patterns
-Week 9 refactors calendar-provider construction into `factories/calendar_factory.py` and adds tool-call logging through `adapters/logging_calendar.py`. `run.py` selects the configured provider, wraps it with `LoggingCalendarDecorator`, and injects the resulting `CalendarPort` into the existing orchestrator. The domain model, agent goal, and SQLite schema remain unchanged.
- 
-Documentation and engineering evidence: [`docs/design-patterns/README.md`](docs/design-patterns/README.md). The Week 9 branch is `week9-solid-patterns`; merge it into `main` after verifying success, controlled failure, missing-input, and persistence scenarios.
-
-## Application Status
-
-The executable `lab_agent.py` application is unchanged from Week 1. Week 2 changes the specification and project documentation, not the implementation.
-
-## Week 10 - Testing, TDD and AI-Agent Evaluation
-
-Week 10 adds a separately tested two-hour planning policy, nine automated tests
-across four test scopes, acceptance checks for safe failure, and a four-scenario
-agent-evaluation report. See `docs/testing/README.md`.
-
-Run from the project root:
-
-```powershell
-python -m unittest discover -s tests -v
-python evaluate_agent.py
-python run.py --reset-db
-```
-
-## Current Project Status
-
-- Week 1: completed - Git workflow and introductory agent simulator
-- Week 2: completed - requirements engineering and use-case modeling
-- Week 3: completed - structural models and Python domain model
-- Week 4: completed - behavioral models and executable agent workflow
-- Week 5: completed - architectural decomposition and interfaces
-- Week 6: completed - conceptual data model, relational design, normalization and SQLite persistence
-- Week 7: completed - coding standards, code review, branching and traceability
-- Week 8: completed - Scrum sprint planning, Product Backlog, Sprint Board, simulated Daily Scrum, Sprint Review, Retrospective, and XP/TDD overview
-- Week 9: completed - SOLID refactoring, Factory/Adapter/Decorator design patterns, and regression verification
-- Week 10: completed - automated testing, TDD, and agent evaluation
+- Week 1: Git workflow and introductory agent simulator
+- Week 2: requirements engineering and use-case modeling
+- Week 3: structural models and Python domain model
+- Week 4: behavioral models and executable agent workflow
+- Week 5: architectural decomposition and interfaces
+- Week 6: conceptual data model, relational design, and SQLite persistence
+- Week 7: coding standards, code review, branching and traceability
+- Week 8: Scrum planning simulation
+- Week 9: SOLID refactoring, Factory / Adapter / Decorator
+- Week 10: automated testing, TDD, and agent evaluation
+- Challenge: safe scheduling, agent reflection, tests, and architecture documentation

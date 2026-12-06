@@ -1,10 +1,10 @@
-# Week 5 Architecture Models
+# Architecture Models
 
-This folder contains the Week 5 architecture artefacts.
+This folder contains the architecture artefacts for the Study Planning Agent, updated for the Safe Scheduling and Agent Reflection Challenge.
 
-- `system-architecture.md` - package/component decomposition
-- `interfaces.md` - ports, adapters, and realization relationships
-- `agent-architecture.md` - planning, tool use, memory, and orchestration
-- `architecture-decisions.md` - selected style and coupling/cohesion review
+- `system-architecture.md` - layered decomposition including `ScheduleValidator`
+- `interfaces.md` - ports, adapters, planner, and validator
+- `agent-architecture.md` - observation, tool use, validation, rejection, and memory
+- `architecture-decisions.md` - ADR-01 (ports/adapters) and ADR-02 (separate validator)
 
-The diagrams describe the same application implemented by the Week 5 Python package.
+Challenge documentation that also covers SOLID, traceability, and the sprint process lives in [`docs/challenge/`](../challenge/README.md).

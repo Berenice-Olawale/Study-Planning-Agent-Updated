@@ -1,11 +1,12 @@
 # Use Case Diagram
 
-The following use-case diagram shows the main interactions between the Student, the Study Planning Agent, and the external Calendar Service.
+The following use-case diagram shows student goals, calendar integration, and the new safe-scheduling boundary.
 
-```mermaid id="u7c4lx"
+```mermaid
 flowchart LR
     Student["Student"]
     Calendar["Calendar Service"]
+    Reviewer["Team reviewer / tester"]
 
     subgraph SPA["Study Planning Agent"]
         UC1(["Enter assignments"])
@@ -13,16 +14,24 @@ flowchart LR
         UC3(["Review plan and explanation"])
         UC4(["Regenerate plan"])
         UC5(["Read calendar availability"])
+        UC6(["Validate candidate schedule"])
+        UC7(["Reject unsafe plan"])
+        UC8(["Persist request, plan, and reflection"])
     end
 
     Student --- UC1
     Student --- UC2
     Student --- UC3
     Student --- UC4
+    Reviewer --- UC6
+    Reviewer --- UC7
 
     Calendar --- UC5
-
-    UC2 -. optional data .-> UC5
+    UC2 --> UC5
+    UC2 --> UC6
+    UC6 --> UC7
+    UC2 --> UC8
+    UC7 --> UC8
 ```
 
-The diagram shows that the student can enter assignments, generate a weekly plan, review the generated plan and its explanation, and request regeneration. The Study Planning Agent can also use calendar availability as optional external data when generating a plan.
+A generated plan is accepted only after schedule validation. Unsafe candidates are rejected, and the request outcome is preserved in SQLite rather than presented as a successful plan.

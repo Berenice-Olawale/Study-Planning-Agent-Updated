@@ -53,3 +53,5 @@ The terminal output is *expected evidence*, not text to paste into PowerShell. T
 Week 9 is a refactoring increment, not a new scheduling feature. Keep domain entities, relational schema, and existing requirements/models unless a real design change requires an update. Commit `run.py`, `factories/`, `adapters/logging_calendar.py`, this documentation folder, and the root `README.md` update. Do not commit runtime `*.db` files or `__pycache__/`.
  
 **Integration checkpoint:** after review, merge `week9-solid-patterns` into `main`; verify `git status` reports a clean working tree.
+
+The Safe Scheduling challenge reuses these patterns and adds `ScheduleValidator`. See [`docs/challenge/solid-and-patterns.md`](../challenge/solid-and-patterns.md).

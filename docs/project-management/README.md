@@ -27,6 +27,8 @@ This directory records a simulated Scrum iteration built on the existing SQLite-
 - Simulated planning outcome: PB-01 and PB-02 complete in the exercise; PB-03 remains open.
 - **Real product state:** Week 6 SQLite application remains the executable baseline; no new feature is claimed.
  
+The **Safe Scheduling and Agent Reflection Challenge** uses a separate sprint backlog and Definition of Done in [`docs/challenge/sprint-and-process.md`](../challenge/sprint-and-process.md). Do not treat the Week 8 simulated board as the challenge delivery record.
+
 ## Verification and working agreements
 1. Read the eight documents in the order shown above.
 2. Check that `sprint-plan.md` and `product-backlog.md` both total 13 selected story points.

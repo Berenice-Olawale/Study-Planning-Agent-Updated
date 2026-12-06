@@ -1,9 +1,11 @@
-# Week 4 Behavioral Models
+# Behavioral Models
 
-This folder contains three views of the same `generate_plan()` behavior.
+These three views describe the same `generate_plan()` use case after safe scheduling was added.
 
-- `activity-diagram.md` — actions, decisions, success and failure paths
-- `state-machine-diagram.md` — the states of `StudyPlanningAgent`
-- `sequence-diagram.md` — messages between Student, UI, Agent, CalendarTool, and Memory
+| File | View |
+|---|---|
+| [activity-diagram.md](activity-diagram.md) | Actions, validation decision, success and rejection paths |
+| [state-machine-diagram.md](state-machine-diagram.md) | `AgentState` transitions, including Failed on unsafe plans |
+| [sequence-diagram.md](sequence-diagram.md) | Messages among orchestrator, planner, validator, ports, and SQLite |
 
-The diagrams intentionally correspond to the executable `app.py` Week 4 application.
+Unsafe candidates must not be presented or stored as successful plans. Rejection reasons belong in agent memory and request state.

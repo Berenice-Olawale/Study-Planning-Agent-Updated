@@ -40,3 +40,19 @@
 | Limit external permissions | NFR-02, AG-03 | US-04 |
 | Avoid invented deadlines | AG-01, AG-02 | US-01 |
 | Preserve data during service failure | NFR-04 | US-01, US-03 |
+| Refuse overlapping study sessions | FR-05, FR-06, AG-05 | US-01 |
+| Keep rejection reasons | FR-07, NFR-04 | US-02 |
+
+## Safe Scheduling Challenge Requirements
+
+These requirements extend the original specification for the Safe Scheduling and Agent Reflection Challenge.
+
+**FR-05** The system shall detect duplicate, overlapping, and contained study sessions in a candidate plan.
+
+**FR-06** The system shall reject an unsafe candidate plan and shall not present it as a successful weekly plan.
+
+**FR-07** The system shall record the planning-request outcome and the rejection reason in SQLite when a plan is refused.
+
+**AG-05** The agent shall not treat a conflicting schedule as goal completion. Adjacent sessions and sessions on different days may be accepted.
+
+The full identifier map (`CH-01` … `CH-16`) is in [`docs/challenge/requirements-traceability.md`](challenge/requirements-traceability.md).

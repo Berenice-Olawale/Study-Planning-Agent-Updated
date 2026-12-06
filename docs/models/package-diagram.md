@@ -1,36 +1,70 @@
 # Package Diagram
 
-The following package-level diagram shows the logical organization of the Study Planning Agent and the dependencies between its main parts.
+The package diagram shows the current repository layout and allowed dependency direction.
 
 ```mermaid
 flowchart TB
-    subgraph UI["Presentation / UI"]
-        CLI["Command-line / future UI"]
+    subgraph Presentation["Presentation / composition root"]
+        RUN["run.py"]
+        EVAL["evaluate_agent.py"]
+        VERIFY["verify_scheduler.py"]
+        TESTS["tests/"]
     end
 
-    subgraph Domain["Domain"]
-        Student["Student"]
-        Assignment["Assignment"]
-        StudyPlan["StudyPlan"]
-        PlanItem["PlanItem"]
+    subgraph Agent["agent/"]
+        ORCH["orchestrator.py"]
+        PLANNER["planner.py"]
+        POLICY["planning_policy.py"]
+        VALIDATOR["schedule_validator.py"]
+        STATES["states.py"]
     end
 
-    subgraph Agent["Agent Logic"]
-        Planner["Future Planner / Agent"]
+    subgraph Domain["domain/"]
+        MODELS["models.py"]
     end
 
-    subgraph Persistence["Persistence"]
-        Store["Future repository / database"]
+    subgraph Ports["ports/"]
+        CAL["calendar_port.py"]
+        MEM["memory_store.py"]
+        REPO["study_repository.py"]
     end
 
-    subgraph Integration["Integrations"]
-        Calendar["Future Calendar Adapter"]
+    subgraph Adapters["adapters/"]
+        FAKE["fake_calendar.py"]
+        LOG["logging_calendar.py"]
+        SQLITE_REPO["sqlite_repository.py"]
+        SQLITE_MEM["sqlite_memory.py"]
+        SQLITE_DB["sqlite_database.py"]
     end
 
-    CLI --> Planner
-    Planner --> Domain
-    Planner --> Store
-    Planner --> Calendar
+    subgraph Factories["factories/"]
+        FACTORY["calendar_factory.py"]
+    end
+
+    RUN --> ORCH
+    RUN --> FACTORY
+    RUN --> LOG
+    EVAL --> ORCH
+    TESTS --> VALIDATOR
+    TESTS --> PLANNER
+    VERIFY --> VALIDATOR
+    VERIFY --> PLANNER
+
+    ORCH --> PLANNER
+    ORCH --> VALIDATOR
+    ORCH --> STATES
+    ORCH --> CAL
+    ORCH --> MEM
+    ORCH --> REPO
+    PLANNER --> POLICY
+    PLANNER --> MODELS
+    VALIDATOR --> MODELS
+
+    FACTORY --> FAKE
+    LOG --> CAL
+    FAKE --> CAL
+    SQLITE_REPO --> REPO
+    SQLITE_MEM --> MEM
 ```
 
-The diagram separates the application into presentation, domain, agent logic, persistence, and integration layers. The planner acts as the central application component, connecting the user interface with the domain model, persistence layer, and external integrations.
+The application core depends on ports and domain types. Concrete calendar, memory, and SQLite adapters implement those ports. Tests and verification scripts may use `ScheduleValidator` directly without going through the orchestrator.
