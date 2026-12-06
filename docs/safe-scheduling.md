@@ -252,21 +252,17 @@ evidence and does not replace formal automated tests.
 
 | Empty calendar | Planner.create_plan() | Empty availability scenario |
 
-| Regression safety | Existing test suite | 9 passing tests |
+| Regression safety | Automated test suite | 17 passing tests, including all 9 original tests |
 
-## 10. Integration Requirements
+## 10. Integrated Scheduling Workflow
 
-The orchestrator should call ScheduleValidator before
+The orchestrator calls `ScheduleValidator.find_conflicts()` before accepting or persisting a candidate study plan.
 
-accepting or persisting a candidate as a successful plan.
+A non-empty conflict list results in the `Rejected` state. Rejection reasons are recorded in SQLite, and the unsafe plan is not persisted as a successful result.
 
-A non-empty conflict list should trigger rejection
+Empty calendar availability raises a `ValueError`, which the orchestrator handles by recording the planning error and transitioning to `Failed`.
 
-and appropriate reflection and persistence behaviour.
-
-The orchestrator must also handle the ValueError raised
-
-when calendar availability is empty.
+The integrated implementation is verified by 17 automated tests.
 
 ## 11. Limitations and Future Improvements
 
@@ -312,7 +308,5 @@ in all eight scenarios, while all nine original
 
 automated tests continued to pass.
 
-Complete application-level safety depends on integration
-
-with the agent reflection and persistence workflow.
+Application-level scheduling safety is implemented through the integrated agent reflection and persistence workflow.
  

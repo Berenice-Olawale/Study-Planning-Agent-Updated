@@ -14,7 +14,10 @@ This review covers the Safe Scheduling increment on top of the Week 9 Factory / 
 | `StudyPlanningOrchestrator` | Workflow order, rejection, and what is persisted |
 | `SQLiteStudyRepository` | How rows are written |
 
-Conflict detection was not added to the orchestrator or the repository. Changing overlap wording should not require editing SQLite SQL.
+Conflict detection logic is encapsulated in ScheduleValidator.
+The orchestrator invokes the validator and coordinates rejection
+and reflection persistence, while the repository remains
+responsible for database operations.
 
 ### Open/Closed Principle
 
@@ -40,7 +43,9 @@ Ports stay narrow:
 
 ### Dependency Inversion Principle
 
-The orchestrator depends on calendar, memory, and repository abstractions, not SQLite classes. `run.py` remains the composition root (factory, decorator, SQLite adapters, planner policy). After reflection integration, the orchestrator should depend on `ScheduleValidator` as an application service, not on SQL or file paths.
+The orchestrator depends on calendar, memory, and repository abstractions, not SQLite classes. `run.py` remains the composition root (factory, decorator, SQLite adapters, planner policy).
+
+The orchestrator uses `ScheduleValidator` as an application service to validate candidate plans before persistence. Scheduling conflicts are rejected, and reflection events preserve the rejection reasons in SQLite.
 
 ## Design patterns already in the system
 

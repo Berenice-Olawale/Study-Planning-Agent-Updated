@@ -14,14 +14,14 @@
 
 **Decision:** Implement conflict detection in `agent/schedule_validator.py` as `ScheduleValidator`. Keep it out of `Planner`, `StudyPlanningOrchestrator` internals that talk to SQLite, and calendar adapters.
 
-**Reason:** Candidate generation, safety checking, workflow coordination, and storage change for different reasons. Independent verification (`verify_scheduler.py`) and upcoming automated tests can exercise the validator without a database. The orchestrator remains the only place that may accept a plan, reject it, and record reflection data.
+**Reason:** Candidate generation, safety checking, workflow coordination, and storage change for different reasons. Independent verification (`verify_scheduler.py`) and automated tests exercise the validator without requiring a database. The orchestrator coordinates plan acceptance, rejection, and reflection persistence.
 
 **Consequences:**
 
 - `Planner.create_plan()` may still produce overlapping candidates when slot reuse occurs.
 - Safety is enforced after generation, not by making the planner the only source of valid plans.
 - Empty calendar availability is a planner precondition (`ValueError`) because there is no candidate to validate.
-- Agent-reflection work must call the validator before `save_plan()` and before presenting a successful result.
+- The orchestrator calls the validator before `save_plan()` and before presenting a successful result.
 
 ## Coupling and cohesion review
 

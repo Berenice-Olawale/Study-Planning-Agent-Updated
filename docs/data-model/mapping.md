@@ -11,7 +11,8 @@
 | Calendar tool trace | `tool_calls` | Tool name, status, details, and time are logged separately from business data. |
 
 | Conflict descriptions from `ScheduleValidator` | `memory_events.message` | Store the reason; do not create `plan_items` for a rejected candidate. |
-| Rejected / empty-calendar outcome | `planning_requests.status = Failed` | Same terminal state as a calendar outage; distinguished by the memory text. |
+| Scheduling conflict | `planning_requests.status = Rejected` | Conflict reasons are preserved in memory events. |
+| Empty-calendar outcome | `planning_requests.status = Failed` | Planning error is preserved in memory events. |
 | Accepted validated plan | `study_plans` + `plan_items` | Written only after `find_conflicts()` returns an empty list. |
 
 The domain model does not need to become identical to the database model. Mapping code in the SQLite repository translates between the two representations. `ScheduleValidator` has no table of its own.

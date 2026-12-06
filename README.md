@@ -79,12 +79,18 @@ If assignments exist but the calendar has no slots, `Planner.create_plan()` rais
 
 ## Current status
 
-- Safe scheduling (`ScheduleValidator`, empty-calendar guard) is merged from `feature/safe-scheduling`. Independent verification: 8/8 scenarios. Original tests: 9/9 passing.
-- Agent reflection (orchestrator rejection and SQLite reasons) is specified and waiting on `feature/agent-reflection`.
-- Additional automated tests and evaluation scenarios belong on `feature/testing-evaluation`.
-- Architecture diagrams and process documentation are on `feature/architecture-documentation`.
+- Safe scheduling and the empty-calendar guard are fully integrated.
+- The ScheduleValidator detects overlapping sessions, duplicate slots, and invalid time intervals.
+- Agent reflection is implemented. Scheduling conflicts are recorded in SQLite, and unsafe plans are rejected.
+- Scheduling conflicts result in the `Rejected` state.
+- Calendar failures and planning errors result in the `Failed` state.
+- Missing assignments result in the `WaitingForInput` state.
+- Only validated study plans are saved to the database.
+- All 17 automated tests pass successfully.
+- Conflict rejection and reflection persistence are covered by automated acceptance tests.
+- The standalone evaluation script currently contains four baseline scenarios.
+- Architecture documentation and Mermaid diagrams reflect the final integrated implementation.
 
-Until reflection is integrated, `run.py` can still persist a candidate that the validator would reject. That gap is intentional team sequencing, not the target behaviour.
 
 ## Current Repository Structure
 

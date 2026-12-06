@@ -21,7 +21,7 @@ SELECT request_id, event_type, message, created_at
 FROM memory_events
 ORDER BY memory_event_id;
 
--- A rejected request should have status Failed and no matching successful plan
+-- A rejected request should have status Rejected and no matching successful plan
 -- created for that unsafe candidate.
 SELECT pr.request_id, pr.status, sp.plan_id
 FROM planning_requests AS pr

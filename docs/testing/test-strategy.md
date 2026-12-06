@@ -2,13 +2,16 @@
 
 ## Scope and purpose
 
+
 | Level | File | Tests | What is verified |
 |---|---|---:|---|
-| Unit | `tests/test_planning_policy.py` | 3 | Two-hour cap, short session, negative input |
-| Integration | `tests/test_calendar_integration.py` | 2 | Factory + Decorator success and error propagation |
-| System | `tests/test_system_planning.py` | 1 | Orchestrator + Planner + SQLite end-to-end |
-| Acceptance | `tests/test_acceptance_workflows.py` | 3 | Success, missing input, calendar outage |
-| **Total** | | **9** | |
+| Unit | `tests/test_planning_policy.py` | 3 | Session duration and input validation |
+| Unit | `tests/test_schedule_validator.py` | 7 | Schedule conflicts and slot validation |
+| Integration | `tests/test_calendar_integration.py` | 2 | Calendar success and failure |
+| System | `tests/test_system_planning.py` | 1 | End-to-end planning and SQLite persistence |
+| Acceptance | `tests/test_acceptance_workflows.py` | 4 | Success, missing input, calendar failure, conflict rejection |
+| **Total** | | **17** | |
+
 
 ## Isolation and reproducibility
 
@@ -20,7 +23,10 @@
 
 ## What counts as success?
 
-- All nine test methods pass.
+- All 17 automated test methods pass.
+- Conflicting candidate plans reach `Rejected`.
+- Rejection reasons are preserved in SQLite.
+- Unsafe plans are not saved as successful study plans.
 - `python run.py --reset-db` still generates a persisted nonempty plan.
 - `--no-assignments` stops in `WaitingForInput` without a calendar call.
 - `--calendar-fail` stops in `Failed` with a failed tool trace.
@@ -40,3 +46,19 @@ python -m unittest discover -s tests -v
 
 These tests use a fake calendar and fixed data. They do not prove real API
 availability, probabilistic LLM quality, or performance at scale.
+
+## Automated Test Results
+
+The integrated implementation has been verified with 17 passing automated tests.
+
+Test coverage includes:
+
+- Schedule validation
+- Calendar integration
+- Planning policies
+- Acceptance workflows
+- System planning
+- Scheduling-conflict rejection
+- Reflection persistence
+
+All 17 automated tests passed in the integrated project.

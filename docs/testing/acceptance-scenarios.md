@@ -33,10 +33,9 @@ Evidence: `test_given_calendar_outage_when_plan_requested_then_failure_is_contro
 **When** `ScheduleValidator.find_conflicts()` runs,
 **Then** the conflict list is not empty and `is_valid()` is false.
 
-After orchestrator integration, the request must reach `Failed`, no successful
-plan rows should be stored, and the rejection reason should appear in memory.
+The integrated orchestrator reaches `Rejected`, does not save a successful study plan, and preserves conflict reasons in SQLite.
 
-Evidence pending: David's tests on `feature/testing-evaluation`.
+Evidence: the automated acceptance test verifies conflict rejection and reflection persistence.
 
 ## AC-05 - Adjacent or different-day sessions
 
@@ -44,8 +43,7 @@ Evidence pending: David's tests on `feature/testing-evaluation`.
 **When** the validator inspects the plan,
 **Then** no conflict is reported.
 
-Evidence: `verify_scheduler.py` adjacent and separate-day scenarios; additional
-automated tests belong with David.
+Evidence: `verify_scheduler.py` adjacent and separate-day scenarios and automated schedule validator tests.
 
 ## AC-06 - Empty calendar availability
 
@@ -53,11 +51,15 @@ automated tests belong with David.
 **When** `Planner.create_plan()` is called,
 **Then** it raises `ValueError` with `No calendar availability for scheduling.`
 
-After orchestrator integration, the request must reach `Failed` without saving
-a successful plan.
+The integrated orchestrator reaches `Failed` without saving a successful study plan.
 
 ## Interpretation
 
-All three acceptance tests can pass even though two scenarios deliberately
-do not complete the requested goal. Passing means the observed behavior
-matches the expected specification, not that every request succeeds.
+All four automated acceptance tests pass, even though
+three scenarios deliberately do not complete the requested goal.
+
+Missing input, calendar failure, and scheduling-conflict
+rejection represent controlled agent behavior.
+
+Passing means the observed behavior matches the expected
+specification, not that every request succeeds.

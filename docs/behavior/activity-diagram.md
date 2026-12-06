@@ -1,40 +1,43 @@
+
 # Activity Diagram
 
-This activity view is the generate-plan workflow including candidate validation and rejection.
+The activity diagram represents the integrated
+safe scheduling and agent reflection workflow.
 
 ```mermaid
 flowchart TD
     Start([Start]) --> Request[Student requests weekly plan]
-    Request --> PersistStudent[Persist student, assignments, and planning request]
-    PersistStudent --> Observe[Observe assignments]
+    Request --> Persist[Persist student and assignments]
+    Persist --> Observe[Observe assignments]
     Observe --> HasAssignments{Assignments available?}
 
-    HasAssignments -- No --> Wait[Move to WaitingForInput]
-    Wait --> EmptyPlan([Return empty plan])
+    HasAssignments -- No --> Wait[WaitingForInput]
+    Wait --> Empty([Return empty plan])
 
     HasAssignments -- Yes --> Tool[Call CalendarPort]
     Tool --> ToolOK{Calendar call successful?}
 
-    ToolOK -- No --> ToolFail[Log failed tool call]
-    ToolFail --> Failed([Failed: preserve input, return empty plan])
+    ToolOK -- No --> LogFailure[Record failure reason]
+    LogFailure --> Failed([Failed])
 
     ToolOK -- Yes --> Plan[Planner.create_plan]
-    Plan --> EmptyCal{Empty availability with assignments?}
-    EmptyCal -- Yes --> EmptyFail[Catch ValueError: No calendar availability for scheduling]
-    EmptyFail --> RejectEmpty[Move to Failed, record reason, do not save successful plan]
-    RejectEmpty --> FailedEmpty([Failed])
+    Plan --> Availability{Calendar slots available?}
 
-    EmptyCal -- No --> Validate[ScheduleValidator.find_conflicts]
-    Validate --> Conflicts{Conflict list empty?}
+    Availability -- No --> PlanningError[Record ValueError]
+    PlanningError --> Failed
 
-    Conflicts -- No --> Reject[Move to Failed]
-    Reject --> Reflect[Store rejection reasons in memory / SQLite]
-    Reflect --> NoSave[Do not save candidate as a successful study plan]
-    NoSave --> FailedConflict([Failed])
+    Availability -- Yes --> Validate[ScheduleValidator.find_conflicts]
+    Validate --> Conflicts{Conflicts detected?}
 
-    Conflicts -- Yes --> Save[Save StudyPlan and PlanItems]
-    Save --> Complete[Move to Completed]
-    Complete --> Done([Return accepted StudyPlan])
+    Conflicts -- Yes --> Reflect[Record rejection reasons in SQLite]
+    Reflect --> Reject[Move to Rejected]
+    Reject --> Rejected([Return empty plan])
+
+    Conflicts -- No --> Save[Save validated StudyPlan]
+    Save --> Completed[Move to Completed]
+    Completed --> Done([Return accepted plan])
 ```
 
-Validation happens after a candidate exists and before success persistence. The validator reports conflicts; the orchestrator owns rejection, reflection, and the user-visible result.
+Validation is performed before saving the study plan.
+Unsafe candidate plans are rejected, and their conflict
+reasons are preserved in SQLite.

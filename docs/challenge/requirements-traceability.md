@@ -36,10 +36,10 @@ This matrix connects challenge requirements to code, verification, diagrams, and
 | CH-07 | `Planner.create_plan()` raises `ValueError` | Empty-availability scenario | Sequence diagram | Berenice / Miriam |
 | CH-08 | `agent/schedule_validator.py` | Import used by tests and orchestrator | Architecture contract | Berenice |
 | CH-09 | Orchestrator must call validator after `create_plan()` | New workflow tests | Sequence + agent architecture | Miriam |
-| CH-10 | Terminal state `Failed`; no successful `PLAN ->` output | Evaluation conflict scenario | State machine | Miriam |
+| CH-10 | Terminal state `Rejected`; no successful `PLAN ->` output | Automated acceptance test | State machine | Miriam |
 | CH-11 | Do not call `save_plan()` on conflict or empty calendar | Database inspection | Database diagram | Miriam |
 | CH-12 | `planning_requests.status` + `memory_events.message` | `inspect_database.py` | ER diagram | Miriam |
-| CH-13 | `tests/` additions; existing 9 tests remain | `python -m unittest discover -s tests -v` | Testing docs | David |
+| CH-13 | 17 automated tests covering the integrated implementation | `python -m unittest discover -s tests -v` | Testing docs | David |
 | CH-14 | `evaluate_agent.py` success and conflict cases | Evaluation report | `docs/testing/agent-evaluation.md` | David |
 | CH-15 | `docs/models/*`, `docs/behavior/*`, `docs/architecture/*` | Diagram review | This folder | Ayana |
 | CH-16 | `docs/challenge/*` and root `README.md` | Peer review of documentation PR | Sprint process doc | Ayana |
@@ -54,13 +54,14 @@ This matrix connects challenge requirements to code, verification, diagrams, and
 | No invented calendar writes | NFR-02, AG-03 | Validator only reads the candidate; it does not write a calendar |
 | Controlled failure | AG-01 family | Empty input, tool failure, and unsafe schedule are explicit states |
 
+
 ## Status at documentation time
 
 | ID | Status |
 |---|---|
-| CH-01 to CH-08 | Implemented on `main` via `feature/safe-scheduling` (8/8 verification scenarios, 9/9 original tests) |
-| CH-09 to CH-12 | Specified; implementation belongs on `feature/agent-reflection` |
-| CH-13 to CH-14 | Specified; implementation belongs on `feature/testing-evaluation` |
-| CH-15 to CH-16 | Addressed on `feature/architecture-documentation` |
+| CH-01 to CH-08 | Implemented and verified: all eight independent verification scenarios pass |
+| CH-09 to CH-12 | Implemented and integrated; conflict rejection and SQLite persistence verified by automated tests |
+| CH-13 | Implemented and verified: all 17 automated tests pass |
+| CH-14 | Partially implemented: four baseline evaluation scenarios are available; dedicated scheduling-conflict evaluation is pending |
+| CH-15 to CH-16 | Architecture diagrams and challenge documentation updated to reflect the final integrated implementation |
 
-Update this table when Miriam's and David's Pull Requests land.
