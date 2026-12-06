@@ -32,3 +32,12 @@ This folder is the architecture and process pack for the challenge. Implementati
 | Ayana | Architecture, Mermaid diagrams, documentation | `feature/architecture-documentation` |
 
 Do not push directly to `main`. Integrate through Pull Requests.
+
+## Presentation notes for Ayana
+
+- Structural diagrams live in `docs/models/`.
+- Behavioural diagrams live in `docs/behavior/`.
+- SOLID and patterns: `solid-and-patterns.md` plus Week 9 Factory/Adapter/Decorator.
+- Traceability: `requirements-traceability.md` (`CH-01` to `CH-16`).
+- Sprint, DoD, GitHub workflow: `sprint-and-process.md`.
+- Berenice implemented the validator; Miriam and David still integrate reflection and tests. The diagrams describe the target workflow the team must finish.

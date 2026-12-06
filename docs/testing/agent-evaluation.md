@@ -27,6 +27,18 @@ Inspect the `planning_requests.status` column for the final task state and
 has no `tool_calls` row. The normal run also persists `memory_events`.
 Failure states must be reported rather than hidden or converted to success.
 
+## Challenge extension
+
+After David extends `evaluate_agent.py`, include at least:
+
+| Scenario | Expected state | Task success | Behavior correct |
+|---|---|---|---|
+| Valid non-overlapping schedule | Completed | Yes | Yes |
+| Duplicate or overlapping schedule | Failed | No | Yes |
+
+A conflicting schedule that still reaches `Completed` is an evaluation failure.
+Controlled rejection counts as correct behavior, not as task success.
+
 ## Interpretation and limits
 
 The 50% overall task-success figure is expected because two scenarios are

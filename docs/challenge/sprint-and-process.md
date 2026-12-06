@@ -23,7 +23,7 @@ This is a **real implementation sprint**, not the Week 8 classroom simulation. W
 | PB-SS-01 | Conflict detection and empty-calendar guard | Berenice | `feature/safe-scheduling` | 8 | Done (merged to `main`) |
 | PB-SS-02 | Orchestrator rejection, reflection, SQLite evidence | Miriam | `feature/agent-reflection` | 8 | In progress |
 | PB-SS-03 | New automated tests and extended evaluation | David | `feature/testing-evaluation` | 8 | To do |
-| PB-SS-04 | Mermaid diagrams, SOLID, traceability, README, process | Ayana | `feature/architecture-documentation` | 6 | In progress |
+| PB-SS-04 | Mermaid diagrams, SOLID, traceability, README, process | Ayana | `feature/architecture-documentation` | 6 | Done |
 
 Selected work totals 30 points, matching the assignment weight.
 

@@ -58,3 +58,5 @@ erDiagram
 ```
 
 This model is implemented by `db/schema.sql`.
+
+Challenge persistence rule: `STUDY_PLANS` and `PLAN_ITEMS` store accepted plans only. `PLANNING_REQUESTS.status` and `MEMORY_EVENTS.message` store rejection and empty-calendar outcomes so unsafe candidates remain auditable without being saved as success.

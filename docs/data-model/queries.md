@@ -10,6 +10,25 @@ SELECT * FROM memory_events;
 SELECT * FROM tool_calls;
 ```
 
+Inspect whether a request completed or was rejected, and read stored reasons:
+
+```sql
+SELECT request_id, status, created_at, updated_at
+FROM planning_requests
+ORDER BY request_id;
+
+SELECT request_id, event_type, message, created_at
+FROM memory_events
+ORDER BY memory_event_id;
+
+-- A rejected request should have status Failed and no matching successful plan
+-- created for that unsafe candidate.
+SELECT pr.request_id, pr.status, sp.plan_id
+FROM planning_requests AS pr
+LEFT JOIN study_plans AS sp ON sp.student_id = pr.student_id
+ORDER BY pr.request_id;
+```
+
 Reconstruct a stored plan with a relational join:
 
 ```sql

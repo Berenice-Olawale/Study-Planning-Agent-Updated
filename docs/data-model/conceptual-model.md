@@ -15,6 +15,7 @@ erDiagram
 
 Teaching interpretation:
 - `PLAN_ITEM` is an association concept between a plan and an assignment.
-- `PLANNING_REQUEST` stores task state for one agent workflow.
-- `MEMORY_EVENT` stores persistent memory/history.
+- `PLANNING_REQUEST` stores task state for one agent workflow, including `Failed` after an unsafe schedule.
+- `MEMORY_EVENT` stores persistent memory/history, including rejection reasons.
 - `TOOL_CALL` stores trace information about external actions.
+- An unsafe candidate is not a `STUDY_PLAN`. Reflection data belongs to the request, not to a successful plan aggregate.

@@ -27,6 +27,35 @@ and persists one failed tool-call trace.
 
 Evidence: `test_given_calendar_outage_when_plan_requested_then_failure_is_controlled`.
 
+## AC-04 - Conflicting candidate plan
+
+**Given** a candidate study plan with duplicate or overlapping slots,
+**When** `ScheduleValidator.find_conflicts()` runs,
+**Then** the conflict list is not empty and `is_valid()` is false.
+
+After orchestrator integration, the request must reach `Failed`, no successful
+plan rows should be stored, and the rejection reason should appear in memory.
+
+Evidence pending: David's tests on `feature/testing-evaluation`.
+
+## AC-05 - Adjacent or different-day sessions
+
+**Given** two sessions that only touch at an endpoint, or that occur on different days,
+**When** the validator inspects the plan,
+**Then** no conflict is reported.
+
+Evidence: `verify_scheduler.py` adjacent and separate-day scenarios; additional
+automated tests belong with David.
+
+## AC-06 - Empty calendar availability
+
+**Given** at least one assignment and an empty availability list,
+**When** `Planner.create_plan()` is called,
+**Then** it raises `ValueError` with `No calendar availability for scheduling.`
+
+After orchestrator integration, the request must reach `Failed` without saving
+a successful plan.
+
 ## Interpretation
 
 All three acceptance tests can pass even though two scenarios deliberately
