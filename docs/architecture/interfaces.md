@@ -13,21 +13,43 @@ classDiagram
         +append(event)
     }
 
+    class StudyRepository {
+        <<interface>>
+        +save_student(student)
+        +save_assignments(student_id, assignments)
+        +create_request(student_id)
+        +update_request_state(request_id, state)
+        +log_tool_call(request_id, tool_name, status, details)
+        +save_plan(plan)
+    }
+
     class FakeCalendarAdapter {
         -bool should_fail
         +get_availability()
     }
 
-    class JsonMemoryStore {
-        -Path path
+    class LoggingCalendarDecorator {
+        -CalendarPort wrapped
+        +get_availability()
+    }
+
+    class SQLiteMemoryStore {
         +load()
-        +append(event)
+        +append(event, request_id)
+    }
+
+    class SQLiteStudyRepository {
+        +save_student(student)
+        +save_plan(plan)
+        +update_request_state(request_id, state)
     }
 
     class StudyPlanningOrchestrator {
         -Planner planner
         -CalendarPort calendar
         -MemoryStore memory
+        -StudyRepository repository
+        -ScheduleValidator validator
         +generate_plan(student, assignments)
     }
 
@@ -35,13 +57,26 @@ classDiagram
         +create_plan(student, assignments, availability)
     }
 
+    class ScheduleValidator {
+        +parse_slot(slot)
+        +find_conflicts(plan)
+        +is_valid(plan)
+    }
+
     FakeCalendarAdapter ..|> CalendarPort : implements
-    JsonMemoryStore ..|> MemoryStore : implements
+    LoggingCalendarDecorator ..|> CalendarPort : implements
+    LoggingCalendarDecorator --> CalendarPort : wraps
+    SQLiteMemoryStore ..|> MemoryStore : implements
+    SQLiteStudyRepository ..|> StudyRepository : implements
     StudyPlanningOrchestrator --> CalendarPort : uses
     StudyPlanningOrchestrator --> MemoryStore : uses
-    StudyPlanningOrchestrator --> Planner : delegates planning
+    StudyPlanningOrchestrator --> StudyRepository : uses
+    StudyPlanningOrchestrator --> Planner : delegates candidate plan
+    StudyPlanningOrchestrator --> ScheduleValidator : validates candidate
 ```
 
 ## Why these interfaces matter
 
-`CalendarPort` and `MemoryStore` protect the core workflow from provider-specific details. A later real calendar or SQLite memory adapter can replace the teaching adapters without rewriting the orchestrator.
+`CalendarPort`, `MemoryStore`, and `StudyRepository` keep the orchestrator independent of SQLite and of a particular calendar provider. `ScheduleValidator` is a cohesive application service rather than a port: it has no I/O. Tests can construct a `StudyPlan` and call `find_conflicts()` without a database.
+
+The current composition root in `run.py` still constructs `StudyPlanningOrchestrator` without an explicit validator argument. Integration should inject or construct `ScheduleValidator` in the orchestrator so rejection happens on every generate-plan path, not only in `verify_scheduler.py`.

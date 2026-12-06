@@ -1,11 +1,13 @@
-# Week 3 Structural Models
+# Structural Models
 
-This folder contains the structural-modeling artefacts for the Study Planning Agent.
+These diagrams describe the Study Planning Agent after the Safe Scheduling increment.
 
-- `use-case-diagram.md` - system scope and external goals
-- `class-diagram.md` - domain classes and relationships
-- `object-diagram.md` - concrete runtime-like snapshot using the same values as `app.py`
-- `database-diagram.md` - persistent entities, keys, and cardinalities
-- `package-diagram.md` - logical package-level organization
+| File | View |
+|---|---|
+| [use-case-diagram.md](use-case-diagram.md) | Student goals, calendar use, validation, and rejection |
+| [class-diagram.md](class-diagram.md) | Domain classes plus Planner, ScheduleValidator, and Orchestrator |
+| [object-diagram.md](object-diagram.md) | Runtime snapshot of a valid two-item plan |
+| [package-diagram.md](package-diagram.md) | Repository packages and dependency direction |
+| [database-diagram.md](database-diagram.md) | SQLite entities used for plans, requests, and reflection |
 
-The class and object views intentionally map to the Week 3 Python application.
+Challenge-level architecture notes are collected in [`docs/challenge/`](../challenge/README.md).

@@ -26,3 +26,15 @@ behaviors, and 2/2 reliable completions under feasible conditions.
 SQLite `.db` files are runtime data and must not be committed. `tests/` uses
 disposable database files. The main application's business and error
 behavior is preserved from Week 9.
+
+## Challenge extension (David)
+
+Keep the original nine tests green. Add at least three tests and evaluation
+cases for a valid schedule and a conflicting schedule. Target API:
+
+- `ScheduleValidator.find_conflicts(plan)`
+- `ScheduleValidator.is_valid(plan)`
+- orchestrator rejection after Miriam's integration
+
+See [`docs/challenge/requirements-traceability.md`](../challenge/requirements-traceability.md) (`CH-13`, `CH-14`)
+and the acceptance scenarios in this folder.

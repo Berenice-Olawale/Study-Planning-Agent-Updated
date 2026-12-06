@@ -28,3 +28,5 @@
 - IT wants integrations to use the minimum permissions necessary.
 - IT wants external-service failures to be visible rather than silently ignored.
 - The department wants the system scope to remain clear and testable.
+- The student wants overlapping study sessions to be rejected rather than presented as a usable week.
+- The department wants rejected plans to leave SQLite evidence for review, tests, and the oral presentation.

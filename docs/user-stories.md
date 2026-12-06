@@ -97,3 +97,28 @@ Then the system shall not perform the calendar write operation.
 Given the external calendar service rejects a request or is unavailable,  
 When the integration fails,  
 Then the system shall report the failure without silently deleting assignment data.
+
+---
+
+## US-05 Reject an Unsafe Study Plan
+
+As a student, I want overlapping or invalid study sessions to be rejected, so that I do not follow a plan that double-books my time.
+
+**Related requirements:** FR-05, FR-06, FR-07, AG-05, NFR-04
+
+### Acceptance criteria
+
+**AC-01**  
+Given a candidate plan contains duplicate or overlapping slots,  
+When the agent validates the plan,  
+Then the plan shall be rejected and shall not be shown as a successful weekly plan.
+
+**AC-02**  
+Given two sessions are adjacent or occur on different days,  
+When the agent validates the plan,  
+Then those sessions shall not be reported as conflicts.
+
+**AC-03**  
+Given a plan is rejected,  
+When the database is inspected,  
+Then the request status and rejection reason shall be stored, and the candidate shall not be saved as a successful study plan.
